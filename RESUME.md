@@ -12,7 +12,7 @@
 
 ## 当前状态
 
-仓库现在位于工作区的 `repo/`，版本仍为 v0.4.0。本轮文档、`.mcp.json` 和 Windows 安装器的改动已提交为 `5a3aab6` 并推送到 `main`。PowerShell 5.1 语法检查与 `claude plugin validate .` 已复跑通过，CLI 试加载待复跑。桌面版插件已通过插件页在本机安装，并在 Code 会话完成窗口读写、滚动、屏幕模式和前台校验的初步实测；Cowork 会话、多行粘贴和 CLI 回焦尚未验证。GitHub 市场可拉取本次改动，`computer-use.plugin` 仍是上一级工作区根目录的本地试装包。
+仓库现在位于工作区的 `repo/`，当前版本为 v0.4.1。本轮文档、`.mcp.json` 和 Windows 安装器的改动已提交为 `5a3aab6` 并推送到 `main`。PowerShell 5.1 语法检查与 `claude plugin validate .` 已复跑通过，CLI 试加载待复跑。桌面版插件已通过插件页在本机安装，并在 Code 会话完成窗口读写、滚动、屏幕模式和前台校验的初步实测；Cowork 会话、多行粘贴和 CLI 回焦尚未验证。GitHub 市场可拉取本次改动，`computer-use.plugin` 仍是上一级工作区根目录的本地试装包。
 
 ## 必须保留的决策
 

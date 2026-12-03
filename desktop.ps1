@@ -729,7 +729,7 @@ while ($null -ne ($line = [Console]::ReadLine())) {
     switch -CaseSensitive ($request.method) {
         'initialize' {
             $protocol = if ($params.protocolVersion -cin @('2024-11-05','2025-03-26','2025-06-18','2025-11-25')) { $params.protocolVersion } else { '2025-06-18' }
-            $result = @{ protocolVersion = $protocol; capabilities = @{ tools = @{} }; serverInfo = @{ name = 'computer-use'; version = '0.4.0' }; instructions = 'For requested Windows desktop tasks only. Bind the named app, or read the screen scope for foreground work, then act, then verify. Do not save captures or task scripts.' }
+            $result = @{ protocolVersion = $protocol; capabilities = @{ tools = @{} }; serverInfo = @{ name = 'computer-use'; version = '0.4.1' }; instructions = 'For requested Windows desktop tasks only. Bind the named app, or read the screen scope for foreground work, then act, then verify. Do not save captures or task scripts.' }
         }
         'ping' { $result = @{} }
         'tools/list' { $result = @{ tools = @($tools) } }

@@ -1,5 +1,5 @@
 {
   "name": "computer-use",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Native Windows desktop automation for Claude Code CLI and Claude Desktop, with in-memory screenshots and local OCR."
 }
