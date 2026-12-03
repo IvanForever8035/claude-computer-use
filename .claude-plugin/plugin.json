@@ -1,7 +1,7 @@
 {
   "name": "computer-use",
-  "version": "0.3.0",
-  "description": "Native Windows desktop automation for Claude Code CLI, with in-memory screenshots and local OCR.",
+  "version": "0.4.0",
+  "description": "Native Windows desktop automation for Claude Code CLI and Claude Desktop, with in-memory screenshots and local OCR.",
   "mcpServers": {
     "desktop": {
       "type": "stdio",

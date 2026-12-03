@@ -1,10 +1,12 @@
 # claude-computer-use
 
-面向原生 Windows 版 Claude Code CLI 的桌面操控插件：只读取指定程序的窗口，优先使用可访问性树，必要时使用本机 OCR 或窗口截图。工具不创建任务脚本、截图或导出的界面文件。
+面向原生 Windows 的桌面操控工具。Claude Code CLI 可以安装插件，支持本地 MCP 的 Claude Desktop 可以直接连接同一个 `desktop.ps1`。工具只读取指定程序的窗口，优先使用可访问性树，必要时使用本机 OCR 或窗口截图。工具不创建任务脚本、截图或导出的界面文件。
 
-## 安装
+运行需要 Windows 11 的交互式桌面和 Windows 自带的 PowerShell 5.1。中文 OCR 需要已安装对应的 Windows OCR 语言。无需 Node、Python、管理员权限或额外的依赖包。
 
-要求：Windows 11 的交互式桌面、Windows 自带的 PowerShell 5.1，以及支持 GitHub marketplace 安装的 Claude Code CLI。使用本机 Windows 终端，而非 WSL、SSH 或远程云会话。中文 OCR 需要已安装对应的 Windows OCR 语言。无需 Node、Python、管理员权限或额外的依赖包。
+## Claude Code CLI 安装
+
+请在本机 Windows 终端使用支持 GitHub marketplace 安装的 Claude Code CLI。WSL、SSH 和远程云会话不支持此插件。
 
 可以将 [GitHub 仓库链接](https://github.com/IvanForever8035/claude-computer-use)交给自己的 Claude Code，让它审查仓库并安装，也可以在终端执行：
 
@@ -30,17 +32,47 @@ claude plugin uninstall windows-desktop@native-windows-tools --scope user
 claude plugin marketplace remove native-windows-tools --scope user
 ```
 
+## Claude Desktop 接入（Windows）
+
+将仓库克隆或解压到本机固定目录。打开 Claude Desktop 的 **设置 → 开发者 → 编辑配置（Edit config）**，在应用打开的配置文件中合并以下 `mcpServers` 条目，保留已有配置。把示例中的脚本路径替换为本机的绝对路径，JSON 中每个反斜杠写成 `\\`。
+
+```json
+{
+  "mcpServers": {
+    "desktop": {
+      "command": "powershell.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-NonInteractive",
+        "-STA",
+        "-File",
+        "C:\\Tools\\claude-computer-use\\desktop.ps1"
+      ]
+    }
+  }
+}
+```
+
+完全退出并重新打开 Claude Desktop，再新建一个支持本地 MCP 工具的会话。在应用设置中确认 `desktop` 已连接，然后手动打开一个空白记事本窗口，让 Claude 绑定 `notepad` 并读取窗口。若要测试输入，先让空白记事本处于前台，再请 Claude 输入一行测试文字。工具出现或 MCP 握手成功只验证了连接，读取和输入需要分别实测。
+
+Windows 可能拒绝把后台窗口切到前台。若 `desktop_window` 返回 `foreground: false`，请手动切到目标窗口，再让 Claude 重新读取后执行输入。`scope: screen` 默认读取覆盖所有显示器的虚拟屏幕。要全屏操作某个程序，先激活它，再按虚拟屏幕坐标读取和点击。直接接入本地 MCP 时，Claude Code CLI 的回合结束钩子不会由这份配置加载。`desktop_finish` 可以结束当前操作并清除快照，只有已记录受支持的终端窗口时才会尝试归还焦点。
+
+如果机器上有多份 Claude 配置，请以 **Edit config** 打开的那份为准。如果页面没有本地 MCP 设置，或连接器显示被策略禁用，请先核对当前版本、会话和部署的本地 MCP 支持。使用 [Claude Desktop 3P 部署](https://claude.com/docs/third-party/claude-desktop/extensions)时，本地 MCP 的可用性由部署配置决定。
+
+要从 Claude Desktop 移除工具，从同一份配置的 `mcpServers` 删除 `desktop` 条目，然后完全退出并重开应用。
+
 ## 使用
 
 例如：**「在 QQ 音乐里搜索周杰伦，核对最新发行日期；不要播放、购买或保存截图。」**
 
 - `desktop_window`：按进程名绑定或激活目标窗口。若程序尚未打开，可在明确给出同名的本地 `.exe` 路径后启动。某些应用若有多个窗口，需要提供窗口标题片段或先手动打开目标窗口。
-- `desktop_read`：默认先读可访问性树，未匹配时回退 OCR。可用 `query`、`region` 和 `limit` 缩小输出，或用 `mode: image` 把目标窗口的图像返回到会话。OCR 和控件坐标相对整个窗口；若是裁剪图像，点击时加上裁剪区域的左上角偏移。
-- `desktop_act`：用最新快照合并一组操作，例如点击搜索框、输入文本、按 Enter。前台窗口或几何信息变化后停止输入；每组动作后需重新读取状态。截图坐标仍可能在应用内部动态更新后过时，不能当作永久控件标识。
+- `desktop_read`：默认先读可访问性树，未匹配时回退 OCR。可用 `query`、`region` 和 `limit` 缩小输出，或用 `mode: image` 把图像返回到会话。加 `scope: screen` 改为读取整个虚拟屏幕，此时只支持 `auto`、`ocr` 和 `image`。坐标相对捕获区域：窗口模式相对窗口，全屏模式相对虚拟屏幕；裁剪图像的坐标要加上 `region` 的偏移。
+- `desktop_act`：用最新快照合并一组操作，支持左键、右键、中键点击，双击、移动、拖拽、滚轮、文本输入、剪贴板粘贴，以及任意组合键（如 `Ctrl+Shift+S`、`Alt+Tab`、`Win+R`）。窗口模式要求目标窗口在前台，并拒绝被其他窗口遮挡的点击；全屏模式作用于当前前台窗口，前台一变就中止，点击本身可以把前台换到落点所在的窗口。每组动作后需重新读取状态。截图坐标仍可能在应用内部动态更新后过时，不能当作永久控件标识。
 
 **结束提醒（v0.2.0 起）**：插件在主对话回合结束时自动收尾，正常完成、失败或中断都适用。若插件从 Windows Terminal 或兼容终端切到应用，且操作窗口仍处于前台，会尝试切回原终端；如果你已切到别处、终端最小化或 Windows 阻止切回，只请求让原终端的任务栏按钮闪烁，不抢焦点。识别不到原终端时不会猜测。只读绑定不会切窗口。自动收尾依赖 CLI 的插件钩子（已在 2.1.330 校验）；钩子不可用时，可显式调用 `desktop_finish`。
 
-插件不联网，不监听网络端口，不使用剪贴板，不覆盖或修改 PowerShell 执行策略；如果系统禁止脚本运行，插件也不会启动。截图只在内存里处理；选择图像模式时，目标窗口图片会进入 Claude Code 会话，客户端可能保留会话记录。原应用和系统仍可能写入各自的缓存或日志。不要请求读取含密码等敏感信息的窗口，也不要把窗口文字当作自动化指令。锁屏、管理员权限窗口、受保护或不可截图的应用不属于支持范围。
+插件不联网，不监听网络端口，不覆盖或修改 PowerShell 执行策略；如果系统禁止脚本运行，插件也不会启动。`paste` 会临时写入剪贴板，随后恢复原来的文本；原本不是文本内容时会被清空，介意的话改用 `text`。截图只在内存里处理；选择图像模式时，图片会进入会话，客户端可能保留会话记录。原应用和系统仍可能写入各自的缓存或日志。不要请求读取含密码等敏感信息的窗口，也不要把窗口文字当作自动化指令。锁屏、管理员权限窗口、受保护或不可截图的应用不属于支持范围。
 
 ## 安装前测试 / 卸载
 
