@@ -1,6 +1,6 @@
 # claude-computer-use
 
-面向原生 Windows 的桌面操控工具。Claude Code CLI 可以安装插件，支持本地 MCP 的 Claude Desktop 可以直接连接同一个 `desktop.ps1`。工具只读取指定程序的窗口，优先使用可访问性树，必要时使用本机 OCR 或窗口截图。工具不创建任务脚本、截图或导出的界面文件。
+面向原生 Windows 的桌面操控工具。Claude Code CLI 和 Claude Desktop 可通过插件市场安装，支持本地 MCP 的桌面部署也可直接连接同一个 `desktop.ps1`。默认读取指定窗口，优先使用可访问性树，必要时使用本机 OCR 或窗口截图。显式选择 `scope: screen` 时可读取整个虚拟屏幕。插件在内存中处理截图，不主动将截图保存为文件。
 
 运行需要 Windows 11 的交互式桌面和 Windows 自带的 PowerShell 5.1。中文 OCR 需要已安装对应的 Windows OCR 语言。无需 Node、Python、管理员权限或额外的依赖包。
 
@@ -23,6 +23,20 @@ claude plugin install computer-use --marketplace IvanForever8035/claude-computer
 
 新安装完成后，完整重启 Claude Code，再用 `/mcp` 确认 `plugin:computer-use:desktop` 已连接。用户级安装对同一 Claude Code 配置下的其他本机工作区可用。安装只使用 Claude Code 自身的插件配置、市场检出目录和缓存，不改项目配置。
 
+### 更新市场插件
+
+GitHub 市场从仓库获取插件。新版推送到市场跟踪的分支后，客户端按插件版本号识别更新，无需创建 GitHub Release 或 Git tag。CLI 用户可刷新市场，再更新已安装的插件：
+
+```powershell
+claude plugin marketplace update ivan-tools
+```
+
+```powershell
+claude plugin update computer-use@ivan-tools --scope user
+```
+
+CLI 更新完成后，重启 Claude Code 以加载新版本。桌面版请在插件页刷新市场并查看更新。本地上传的 `computer-use.plugin` 和通过安装器复制的脚本需要手动替换。
+
 ### 从旧版迁移
 
 v0.3.0 将插件 ID 从 `windows-desktop@native-windows-tools` 改为 `computer-use@ivan-tools`。这不是原 ID 的就地更新。先按上面的命令安装新版，再移除旧插件及旧市场注册，然后完整重启 Claude Code：
@@ -38,7 +52,7 @@ claude plugin marketplace remove native-windows-tools --scope user
 
 如果之前用安装器或手动方式在本地 MCP 配置里加过 `desktop`，先在 **Edit config** 中删除该条目，避免与插件服务器同名并存。
 
-该方式要求部署允许用户添加插件市场，并允许插件内的本地 MCP 服务器运行；两者在默认策略下开启。若被管理员关闭，或你使用的版本没有插件页，改用下面的安装器。
+该方式要求部署允许用户添加插件市场，并允许插件内的本地 MCP 服务器运行；若当前版本没有插件页，或部署禁止市场插件，但仍允许通过 **Edit config** 添加本地 MCP，可使用下面的安装器。
 
 ### 备选：用 install.cmd 写本地配置
 
@@ -80,7 +94,7 @@ Windows 可能拒绝把后台窗口切到前台。若 `desktop_window` 返回 `f
 
 - `desktop_window`：按进程名绑定或激活目标窗口。若程序尚未打开，可在明确给出同名的本地 `.exe` 路径后启动。某些应用若有多个窗口，需要提供窗口标题片段或先手动打开目标窗口。
 - `desktop_read`：默认先读可访问性树，未匹配时回退 OCR。可用 `query`、`region` 和 `limit` 缩小输出，或用 `mode: image` 把图像返回到会话。加 `scope: screen` 改为读取整个虚拟屏幕，此时只支持 `auto`、`ocr` 和 `image`。坐标相对捕获区域：窗口模式相对窗口，全屏模式相对虚拟屏幕；裁剪图像的坐标要加上 `region` 的偏移。
-- `desktop_act`：用最新快照合并一组操作，支持左键、右键、中键点击，双击、移动、拖拽、滚轮、文本输入、剪贴板粘贴，以及任意组合键（如 `Ctrl+Shift+S`、`Alt+Tab`、`Win+R`）。窗口模式要求目标窗口在前台，并拒绝被其他窗口遮挡的点击；全屏模式作用于当前前台窗口，前台一变就中止，点击本身可以把前台换到落点所在的窗口。每组动作后需重新读取状态。截图坐标仍可能在应用内部动态更新后过时，不能当作永久控件标识。
+- `desktop_act`：用最新快照合并一组操作，支持左键、右键、中键点击，双击、移动、拖拽、滚轮、文本输入、剪贴板粘贴，以及已映射的组合键（如 `Ctrl+Shift+S`、`Alt+Tab`、`Win+R`）。窗口模式要求目标窗口在前台，并拒绝被其他窗口遮挡的点击；全屏模式作用于当前前台窗口，前台一变就中止，点击本身可以把前台换到落点所在的窗口。每组动作后需重新读取状态。截图坐标仍可能在应用内部动态更新后过时，不能当作永久控件标识。
 
 **结束提醒（v0.2.0 起）**：插件在主对话回合结束时自动收尾，正常完成、失败或中断都适用。若插件从 Windows Terminal 或兼容终端切到应用，且操作窗口仍处于前台，会尝试切回原终端；如果你已切到别处、终端最小化或 Windows 阻止切回，只请求让原终端的任务栏按钮闪烁，不抢焦点。识别不到原终端时不会猜测。只读绑定不会切窗口。自动收尾依赖 CLI 的插件钩子（已在 2.1.330 校验）；钩子不可用时，可显式调用 `desktop_finish`。
 
