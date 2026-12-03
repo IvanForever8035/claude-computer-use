@@ -1,12 +1,5 @@
 {
   "name": "computer-use",
   "version": "0.4.0",
-  "description": "Native Windows desktop automation for Claude Code CLI and Claude Desktop, with in-memory screenshots and local OCR.",
-  "mcpServers": {
-    "desktop": {
-      "type": "stdio",
-      "command": "powershell.exe",
-      "args": ["-NoLogo", "-NoProfile", "-NonInteractive", "-STA", "-File", "${CLAUDE_PLUGIN_ROOT}/desktop.ps1"]
-    }
-  }
+  "description": "Native Windows desktop automation for Claude Code CLI and Claude Desktop, with in-memory screenshots and local OCR."
 }

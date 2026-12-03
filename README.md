@@ -34,7 +34,19 @@ claude plugin marketplace remove native-windows-tools --scope user
 
 ## Claude Desktop 接入（Windows）
 
-将仓库克隆或解压到本机固定目录。打开 Claude Desktop 的 **设置 → 开发者 → 编辑配置（Edit config）**，在应用打开的配置文件中合并以下 `mcpServers` 条目，保留已有配置。把示例中的脚本路径替换为本机的绝对路径，JSON 中每个反斜杠写成 `\\`。
+推荐通过插件安装。Claude Desktop 负责把插件放到自己的目录并解析脚本路径，不需要编辑 `claude_desktop_config.json`。在应用的 **Customize → Plugins**（或设置中的插件页）添加市场 `IvanForever8035/claude-computer-use`，再安装 `computer-use`。插件根目录的 `.mcp.json` 声明 `desktop` 服务：启动 `powershell.exe`，`-File` 指向 `${CLAUDE_PLUGIN_ROOT}/desktop.ps1`，由应用替换为实际插件目录。安装、启用和更新由应用管理，首次启用会询问是否允许插件在本机运行代码。
+
+如果之前用安装器或手动方式在本地 MCP 配置里加过 `desktop`，先在 **Edit config** 中删除该条目，避免与插件服务器同名并存。
+
+该方式要求部署允许用户添加插件市场，并允许插件内的本地 MCP 服务器运行；两者在默认策略下开启。若被管理员关闭，或你使用的版本没有插件页，改用下面的安装器。
+
+### 备选：用 install.cmd 写本地配置
+
+运行仓库中的 `install.cmd`。安装器会要求粘贴当前 Claude Desktop 的 **Edit config** 实际打开的配置文件完整路径，不会自动搜索或猜测配置文件。安装位置直接按回车会使用 `%LOCALAPPDATA%\Claude`，也可以输入其他目录。请关闭打开该配置的编辑器，并完全退出 Claude Desktop，直到安装器完成。如果安装器报告 Claude 进程仍在运行，请同时关闭 Claude Code CLI，然后再试。
+
+安装器复制 `desktop.ps1`，在配置文件旁保留带时间戳的 `.bak` 备份，替换或新增 `mcpServers.desktop`，然后回读核验。它会显示安装位置和备份路径。CLI 侧的插件由 Claude Code 管理，安装器不会写入 `%USERPROFILE%\.claude`。以后升级时从新版仓库运行安装器，选择同一安装目录。若需回退，完全退出应用后，用该次 `.bak` 恢复原配置。配置备份与原配置一样应保留在本机。
+
+也可手动将 `desktop.ps1` 复制到配置同目录或其他固定目录。完全退出应用后，在 **Edit config** 定位的文件内合并以下条目并保留其余配置。示例中的 `-File` 路径应替换为已复制的脚本绝对路径，JSON 中每个反斜杠写成 `\\`。
 
 ```json
 {
@@ -56,11 +68,11 @@ claude plugin marketplace remove native-windows-tools --scope user
 
 完全退出并重新打开 Claude Desktop，再新建一个支持本地 MCP 工具的会话。在应用设置中确认 `desktop` 已连接，然后手动打开一个空白记事本窗口，让 Claude 绑定 `notepad` 并读取窗口。若要测试输入，先让空白记事本处于前台，再请 Claude 输入一行测试文字。工具出现或 MCP 握手成功只验证了连接，读取和输入需要分别实测。
 
-Windows 可能拒绝把后台窗口切到前台。若 `desktop_window` 返回 `foreground: false`，请手动切到目标窗口，再让 Claude 重新读取后执行输入。`scope: screen` 默认读取覆盖所有显示器的虚拟屏幕。要全屏操作某个程序，先激活它，再按虚拟屏幕坐标读取和点击。直接接入本地 MCP 时，Claude Code CLI 的回合结束钩子不会由这份配置加载。`desktop_finish` 可以结束当前操作并清除快照，只有已记录受支持的终端窗口时才会尝试归还焦点。
+Windows 可能拒绝把后台窗口切到前台。若 `desktop_window` 返回 `foreground: false`，请手动切到目标窗口，再让 Claude 重新读取后执行输入。`scope: screen` 默认读取覆盖所有显示器的虚拟屏幕。要全屏操作某个程序，先激活它，再按虚拟屏幕坐标读取和点击。通过本地 MCP 配置直接接入时，CLI 的回合结束钩子不会加载；`desktop_finish` 可以结束当前操作并清除快照，只有已记录受支持的终端窗口时才会尝试归还焦点。
 
-如果机器上有多份 Claude 配置，请以 **Edit config** 打开的那份为准。如果页面没有本地 MCP 设置，或连接器显示被策略禁用，请先核对当前版本、会话和部署的本地 MCP 支持。使用 [Claude Desktop 3P 部署](https://claude.com/docs/third-party/claude-desktop/extensions)时，本地 MCP 的可用性由部署配置决定。
+如果机器上有多份 Claude 配置，请以 **Edit config** 打开的那份为准。如果页面没有本地 MCP 设置，或连接器显示被策略禁用，请先核对当前版本、会话和部署的本地 MCP 支持。使用 [Claude Desktop 3P 部署](https://claude.com/docs/third-party/claude-desktop/extensions)时，本地 MCP、用户插件市场和插件本地服务器的可用性由部署配置决定。
 
-要从 Claude Desktop 移除工具，从同一份配置的 `mcpServers` 删除 `desktop` 条目，然后完全退出并重开应用。
+要从 Claude Desktop 移除工具：插件方式在插件页卸载 `computer-use`；配置方式从 **Edit config** 的 `mcpServers` 删除 `desktop` 条目，然后完全退出并重开应用。
 
 ## 使用
 

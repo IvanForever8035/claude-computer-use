@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "desktop": {
+      "type": "stdio",
+      "command": "powershell.exe",
+      "args": ["-NoLogo", "-NoProfile", "-NonInteractive", "-STA", "-File", "${CLAUDE_PLUGIN_ROOT}/desktop.ps1"]
+    }
+  }
+}
