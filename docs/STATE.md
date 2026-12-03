@@ -20,11 +20,11 @@ v0.4.0 基线为 `main` 上的 `662b6d8`。插件通过 stdio 暴露 `desktop_wi
 
 ## 原生 Windows 校验
 
-Windows PowerShell 5.1.22621.4111 解析 `desktop.ps1` 无错误。Claude Code 2.1.335 执行 `claude plugin validate .` 退出码为 0，报告缺少目录图标 `ICON-MISSING`。用 `claude --plugin-dir .` 试加载后，`/mcp` 显示 `plugin:computer-use:desktop` 提供 4 个工具。本次试加载覆盖工具注册与枚举，记事本输入与 CLI 收尾回焦仍待复测。服务声明迁到 `.mcp.json` 后尚未重新执行校验和试加载。
+Windows PowerShell 5.1.22621.4111 解析 `desktop.ps1` 无错误。Claude Code 2.1.335 执行 `claude plugin validate .` 退出码为 0，报告缺少目录图标 `ICON-MISSING`。用 `claude --plugin-dir .` 试加载后，`/mcp` 显示 `plugin:computer-use:desktop` 提供 4 个工具。本次试加载覆盖工具注册与枚举，记事本输入与 CLI 收尾回焦仍待复测。服务声明迁到 `.mcp.json` 后已重新执行 `claude plugin validate .` 并通过，报告作者信息、根目录 `CLAUDE.md` 和目录图标三项警告；`claude --plugin-dir .` 试加载尚未复跑。
 
 ## 插件分发
 
-服务声明从 `.claude-plugin/plugin.json` 移到插件根目录 `.mcp.json`，`-File` 使用 `${CLAUDE_PLUGIN_ROOT}/desktop.ps1`，由宿主替换为插件安装目录。试装包 `computer-use.plugin` 位于工作区根目录。已校验压缩包及关键运行文件与 `repo/` 中的副本一致。应用内上传、部署策略和本地服务实际启动待验证。GitHub 市场会拉取远端版本，本轮改动仍在本地工作树。
+服务声明从 `.claude-plugin/plugin.json` 移到插件根目录 `.mcp.json`，`-File` 使用 `${CLAUDE_PLUGIN_ROOT}/desktop.ps1`，由宿主替换为插件安装目录。试装包 `computer-use.plugin` 位于工作区根目录。已校验压缩包及关键运行文件与 `repo/` 中的副本一致。本机已通过插件页安装，本轮 Code 会话确认服务启动并提供 4 个工具，记事本输入、右键、双击、拖拽选字、快捷键、滚动、屏幕捕获和坐标输入均已初步实测；多行粘贴、Cowork 会话和 CLI 回焦未验证。部署策略和其他机器未验证。本轮改动已提交并推送到 `main`（`5a3aab6`）。
 
 ## 桌面版安装器
 
@@ -34,7 +34,7 @@ Windows PowerShell 5.1.22621.4111 解析 `desktop.ps1` 无错误。Claude Code 2
 
 ## 下一步
 
-审阅本轮 diff。在 `repo/` 复跑 Windows PowerShell 5.1 语法检查、CLI 插件校验与试加载。桌面版从工作区根目录上传 `computer-use.plugin`，在新建的本机 Cowork 会话检查 MCP 连通、记事本读写、实际滚动和前台切换。若已有旧路径的 `desktop` 条目，试装时注意区分插件注册的服务。若无法上传插件且部署允许手动添加本地 MCP，可按 README 运行安装器。CLI 回焦单独复测。具体用例见 [阶段计划](plans/00-overview.md)。
+本轮 diff 已审阅并提交、推送（`5a3aab6`）。Windows PowerShell 5.1 语法检查与 `claude plugin validate .` 已复跑通过，`claude --plugin-dir .` 试加载待复跑。桌面版插件已在本机安装，记事本读写、滚动、屏幕模式和前台校验已初步实测；在 Cowork 会话复核、多行粘贴和 CLI 回焦仍待做。若部署不允许插件安装，可按 README 运行安装器。具体用例见 [阶段计划](plans/00-overview.md)。
 
 ## 可选文件索引
 

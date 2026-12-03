@@ -12,7 +12,7 @@
 
 ## 当前状态
 
-仓库现在位于工作区的 `repo/`，基线仍为 v0.4.0、提交 `662b6d8`。此前已完成 PowerShell 5.1 语法检查和 CLI 试加载。服务声明迁入 `.mcp.json` 后，原生 Windows 校验和 CLI 试加载待复跑。桌面版试装包 `computer-use.plugin` 位于上一级工作区根目录，可通过 **Customize → Plugins → Add → Upload plugin** 上传，在本机 Cowork 会话确认 MCP 连通并做记事本验收。审阅工作树 diff 后再决定何时提交和推送。
+仓库现在位于工作区的 `repo/`，版本仍为 v0.4.0。本轮文档、`.mcp.json` 和 Windows 安装器的改动已提交为 `5a3aab6` 并推送到 `main`。PowerShell 5.1 语法检查与 `claude plugin validate .` 已复跑通过，CLI 试加载待复跑。桌面版插件已通过插件页在本机安装，并在 Code 会话完成窗口读写、滚动、屏幕模式和前台校验的初步实测；Cowork 会话、多行粘贴和 CLI 回焦尚未验证。GitHub 市场可拉取本次改动，`computer-use.plugin` 仍是上一级工作区根目录的本地试装包。
 
 ## 必须保留的决策
 
@@ -28,4 +28,4 @@ CLI 与桌面版共用 `desktop.ps1`。窗口模式为默认，全屏需显式�
 
 ## 已知问题与风险
 
-桌面版插件能否上传并启动本地服务，还需在当前部署实测。GitHub 市场只会拉取已推送的内容。若插件上传不可用且部署允许手动添加本地 MCP，可完全退出应用后，用 `install.cmd` 更新由 **Edit config** 确认的配置文件。见 [安装说明](README.md#claude-desktop-接入windows)。
+桌面版插件已在本机插件页安装，本地服务随插件启动；其他部署和 Cowork 会话尚未验证。若插件安装不可用且部署允许手动添加本地 MCP，可完全退出应用后，用 `install.cmd` 更新由 **Edit config** 确认的配置文件。见 [安装说明](README.md#claude-desktop-接入windows)。
